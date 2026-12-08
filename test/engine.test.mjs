@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluate, bindProposal, Trafficlyte, AuthorizationError } from '../dist/index.js';
+import { scenario, approve, now } from '../examples/refund.mjs';
+const route=(input,expected)=>assert.equal(evaluate(input).route,expected);
+test('routine action and deterministic receipts',()=>{const x=scenario(2500);route(x,'execute');assert.deepEqual(evaluate(x),evaluate(x));});
+test('missing or stale evidence requires verification',()=>{const x=scenario(2500);route({...x,evidence:[]},'verify');x.evidence[0].expiresAt=now;route(x,'verify');});
+test('authority gap escalates and bound manager approval allows it',()=>{const x=scenario();route(x,'escalate');route(approve(x),'execute');});
+test('approval cannot override absolute cap',()=>route(approve(scenario(125000)),'deny'));
+test('revoked, expired or mismatched grants deny',()=>{for(const change of [{revoked:true},{expiresAt:now},{resource:'different'},{currency:'EUR'}]){const x=scenario(2500);Object.assign(x.grants[0],change);route(x,'deny');}});
+test('untrusted or self approval cannot authorize',()=>{const x=approve(scenario());x.reviews[0].role='intern';route(x,'escalate');x.reviews[0].role='manager';x.reviews[0].reviewer=x.proposal.agent;route(x,'escalate');});
+test('approval is bound to amount, resource and policy revision',()=>{for(const field of ['amountMinor','resource','version']){const x=approve(scenario());if(field==='version')x.policy.version='2';else if(field==='resource'){x.proposal.resource='other';x.grants[0].resource='other';}else x.proposal.amountMinor++;route(x,'verify');x.evidence[0].binding=bindProposal(x.proposal,x.policy);route(x,'escalate');}});
+test('specialist and manager both required when both conditions apply',()=>{const x=scenario();x.assessment.domainMatch=false;route(x,'specialist');route(approve(x),'specialist');route(approve(x,'specialist'),'escalate');route(approve(approve(x,'specialist')),'execute');});
+test('explicit rejection wins over approval',()=>{const x=approve(scenario());x.reviews.push({...x.reviews[0],id:'reject',outcome:'reject'});route(x,'deny');});
+test('uncertainty cannot be waived by approval',()=>{const x=approve(scenario());x.assessment.uncertainty=4;route(x,'verify');});
+test('invalid inputs fail closed',()=>{for(const amount of [-1,NaN,Infinity,0.1]){const x=scenario();x.proposal.amountMinor=amount;assert.throws(()=>evaluate(x));}const x=scenario();x.policy.rules.push(x.policy.rules[0]);assert.throws(()=>evaluate(x));});
+test('execution guard rejects non-execute decisions',()=>{const router=new Trafficlyte();assert.throws(()=>router.requireAuthorization(scenario()),AuthorizationError);assert.equal(router.requireAuthorization(approve(scenario())).executionAllowed,true);});
+test('expired approvals and unmodeled action parameters fail closed',()=>{const x=approve(scenario());x.reviews[0].expiresAt=now;route(x,'escalate');x.proposal.destination='different';assert.throws(()=>evaluate(x));});
