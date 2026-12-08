@@ -1,0 +1,66 @@
+{
+  "proposal": {
+    "id": "refund-001",
+    "principal": "merchant-01",
+    "agent": "support-agent",
+    "action": "refund",
+    "resource": "order-01",
+    "amountMinor": 75000,
+    "currency": "USD"
+  },
+  "policy": {
+    "id": "refunds",
+    "version": "1",
+    "rules": [
+      {
+        "action": "refund",
+        "currency": "USD",
+        "absoluteMaxAmountMinor": 100000,
+        "reviewAboveMinor": 50000,
+        "requiredEvidence": [
+          "purchase-confirmed"
+        ],
+        "reviewerRoles": [
+          "manager"
+        ],
+        "specialistRoles": [
+          "fraud-specialist"
+        ],
+        "maxUncertainty": 2,
+        "maxStakes": 2,
+        "maxNovelty": 2
+      }
+    ]
+  },
+  "now": 1700000000000,
+  "assessment": {
+    "uncertainty": 0,
+    "stakes": 1,
+    "novelty": 0,
+    "domainMatch": true
+  },
+  "grants": [
+    {
+      "id": "grant-01",
+      "principal": "merchant-01",
+      "agent": "support-agent",
+      "action": "refund",
+      "resource": "order-01",
+      "currency": "USD",
+      "maxAmountMinor": 50000,
+      "expiresAt": 1700000060000,
+      "revoked": false,
+      "canRequestReview": true
+    }
+  ],
+  "evidence": [
+    {
+      "id": "purchase-01",
+      "kind": "purchase-confirmed",
+      "binding": "[\"trafficlyte/0.1\",\"refunds\",\"1\",\"refund-001\",\"merchant-01\",\"support-agent\",\"refund\",\"order-01\",75000,\"USD\"]",
+      "expiresAt": 1700000060000,
+      "verified": true
+    }
+  ],
+  "reviews": []
+}
