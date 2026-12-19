@@ -1,20 +1,28 @@
 # Trafficlyte SDK
 
-**Put a decision between an agent's proposed action and its execution.**
+**Trafficlyte checks whether an AI agent can take an action on someone’s behalf.**
 
-Trafficlyte is a TypeScript SDK for delegated authority, evidence checks and human review. An application supplies rules and trusted records. Trafficlyte returns a decision receipt explaining whether the action can proceed, needs evidence, needs a human or specialist, or must be denied. No AI model, API key, network service or runtime dependency required.
+A customer asks for a $750 refund. The store has proof of purchase, but the support agent can issue only $500 on its own. Under the store’s [refund policy](#refund-example), a manager has to approve the request. A $1,250 refund would exceed the store’s limit even with a manager’s approval.
+
+You supply the rules and the records for each request. Trafficlyte explains whether the agent can proceed, needs more evidence, must ask a person to review the request or has to stop. Your application decides how to enforce the answer and handles the refund.
+
+Trafficlyte is a TypeScript library. It runs without an AI model, API key, network connection or runtime dependencies.
 
 ## Try it
 
-Node 20+.
+Install [Trafficlyte from npm](https://www.npmjs.com/package/trafficlyte) with Node.js 20 or later.
+
+```sh
+npm install trafficlyte
+```
+
+From a local copy of this repository, run the tests and demo.
 
 ```sh
 npm install
 npm test
 npm run demo
 ```
-
-After merge, install from GitHub: `npm install github:quarterback/trafficlyte`. No npm registry release yet.
 
 ```typescript
 import { Trafficlyte } from 'trafficlyte';
